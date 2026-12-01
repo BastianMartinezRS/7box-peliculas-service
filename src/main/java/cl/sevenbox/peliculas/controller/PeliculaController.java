@@ -3,6 +3,7 @@ package cl.sevenbox.peliculas.controller;
 import cl.sevenbox.peliculas.dto.PeliculaDtos.PeliculaRequest;
 import cl.sevenbox.peliculas.dto.PeliculaDtos.PeliculaResponse;
 import cl.sevenbox.peliculas.dto.PeliculaDtos.PerfilPeliculaRequest;
+import cl.sevenbox.peliculas.dto.PeliculaDtos.PerfilPublicoResponse;
 import cl.sevenbox.peliculas.dto.PeliculaDtos.TmdbImportResult;
 import cl.sevenbox.peliculas.dto.PeliculaDtos.TmdbSearchResult;
 import cl.sevenbox.peliculas.service.PeliculaService;
@@ -85,6 +86,12 @@ public class PeliculaController {
             @Valid @RequestBody PerfilPeliculaRequest request,
             Authentication authentication) {
         return peliculaService.actualizarPerfil(id, authentication.getName(), request);
+    }
+
+    @GetMapping("/usuarios/{username}/perfil-publico")
+    @Operation(summary = "Obtener el mini perfil público de un usuario con sus Top 4 favoritas")
+    public PerfilPublicoResponse obtenerPerfilPublico(@PathVariable String username) {
+        return peliculaService.obtenerPerfilPublico(username);
     }
 
     @GetMapping("/tmdb/buscar")

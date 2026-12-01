@@ -2,9 +2,11 @@ package cl.sevenbox.peliculas.service;
 
 import cl.sevenbox.peliculas.exception.BusinessException;
 import cl.sevenbox.peliculas.exception.ResourceNotFoundException;
+import cl.sevenbox.peliculas.dto.PeliculaDtos.PeliculaFavoritaResumen;
 import cl.sevenbox.peliculas.dto.PeliculaDtos.PeliculaRequest;
 import cl.sevenbox.peliculas.dto.PeliculaDtos.PeliculaResponse;
 import cl.sevenbox.peliculas.dto.PeliculaDtos.PerfilPeliculaRequest;
+import cl.sevenbox.peliculas.dto.PeliculaDtos.PerfilPublicoResponse;
 import cl.sevenbox.peliculas.model.EstadoPerfil;
 import cl.sevenbox.peliculas.model.InteraccionUsuario;
 import cl.sevenbox.peliculas.model.Pelicula;
@@ -147,6 +149,48 @@ public class PeliculaService {
     @Transactional
     public void eliminarInteraccionesUsuario(String username) {
         interaccionRepository.deleteByUsuarioUsernameIgnoreCase(normalizarUsuario(username));
+    }
+
+    @Transactional(readOnly = true)
+    public PerfilPublicoResponse obtenerPerfilPublico(String username) {
+        if (username == null || username.isBlank()) {
+            throw new BusinessException("El nombre de usuario es obligatorio.", HttpStatus.BAD_REQUEST);
+        }
+        String displayUsername = username.trim();
+        List<InteraccionUsuario> interacciones = interaccionRepository.findByUsuarioUsername(normalizarUsuario(displayUsername));
+
+        long totalVistas = interacciones.stream()
+                .filter(i -> i.getEstadoPerfil() == EstadoPerfil.VISTA)
+                .count();
+        long totalPorVer = interacciones.stream()
+                .filter(i -> i.getEstadoPerfil() == EstadoPerfil.POR_VER)
+                .count();
+
+        List<Integer> puntuaciones = interacciones.stream()
+                .map(InteraccionUsuario::getMiPuntuacion)
+                .filter(p -> p != null && p > 0)
+                .toList();
+        Double promedio = puntuaciones.isEmpty()
+                ? null
+                : Math.round((puntuaciones.stream().mapToInt(Integer::intValue).average().orElse(0.0)) * 10.0) / 10.0;
+
+        List<PeliculaFavoritaResumen> favoritas = interacciones.stream()
+                .filter(InteraccionUsuario::isEsFavorita)
+                .limit(4)
+                .map(i -> {
+                    Pelicula p = i.getPelicula();
+                    return new PeliculaFavoritaResumen(
+                            p.getId(),
+                            p.getTitulo(),
+                            p.getImagen(),
+                            p.getFecha(),
+                            p.getNota(),
+                            i.getMiPuntuacion()
+                    );
+                })
+                .toList();
+
+        return new PerfilPublicoResponse(displayUsername, totalVistas, totalPorVer, promedio, favoritas);
     }
 
     private String normalizarUsuario(String username) {

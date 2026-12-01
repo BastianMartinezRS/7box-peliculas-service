@@ -77,4 +77,21 @@ public final class PeliculaDtos {
             int omitidas,
             long totalCatalogo
     ) {}
+
+    public record PeliculaFavoritaResumen(
+            Long id,
+            String titulo,
+            String imagen,
+            String fecha,
+            Double nota,
+            Integer miPuntuacion
+    ) {}
+
+    public record PerfilPublicoResponse(
+            String username,
+            long totalVistas,
+            long totalPorVer,
+            Double promedioPersonal,
+            List<PeliculaFavoritaResumen> favoritas
+    ) {}
 }

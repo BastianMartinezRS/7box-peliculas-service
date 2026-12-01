@@ -3,10 +3,12 @@ package cl.sevenbox.peliculas.repository;
 import cl.sevenbox.peliculas.model.InteraccionUsuario;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface InteraccionUsuarioRepository extends JpaRepository<InteraccionUsuario, Long> {
+    @EntityGraph(attributePaths = {"pelicula"})
     List<InteraccionUsuario> findByUsuarioUsername(String usuarioUsername);
     Optional<InteraccionUsuario> findByUsuarioUsernameAndPeliculaId(String usuarioUsername, Long peliculaId);
     long countByUsuarioUsernameAndEsFavoritaTrue(String usuarioUsername);

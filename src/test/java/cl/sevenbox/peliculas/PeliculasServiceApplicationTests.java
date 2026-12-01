@@ -105,6 +105,12 @@ class PeliculasServiceApplicationTests {
                         .content("{\"esFavorita\":true}"))
                 .andExpect(status().isBadRequest());
 
+        mockMvc.perform(get("/api/peliculas/usuarios/usuario/perfil-publico")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("usuario"))
+                .andExpect(jsonPath("$.favoritas", hasSize(4)));
+
         mockMvc.perform(delete("/api/peliculas/" + createdId)
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isNoContent());
